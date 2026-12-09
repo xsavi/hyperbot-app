@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HyperBot — Terminale & Top 10 Strategie</title>
+  <meta name="theme-color" content="#0B0E11" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link id="pwa-manifest" rel="manifest" />
+  <style>
+    :root {
+      --bg-main: #0B0E11;
+      --bg-panel: #13171D;
+      --bg-card: #1A1F27;
+      --bg-hover: #232A35;
+      --border: #262D38;
+      --text-primary: #EAECEF;
+      --text-secondary: #848E9C;
+      --accent: #50E3C2;
+      --accent-dim: rgba(80, 227, 194, 0.14);
+      --green: #0ECB81;
+      --green-dim: rgba(14, 203, 129, 0.15);
+      --red: #F6465D;
+      --red-dim: rgba(246, 70, 93, 0.15);
+      --yellow: #F0B90B;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      padding-bottom: 24px;
+    }
+
+    /* TOP BAR & SALDO/NETTO SEMPRE VISIBILI */
+    header {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-top {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn-top:active {
+      transform: scale(0.97);
+    }
+
+    .btn-copy {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-color: rgba(80, 227, 194, 0.35);
+    }
+
+    /* Riquadri Saldo e Netto sempre in prima fila */
+    .account-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .metric-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    .metric-box:hover {
+      border-color: var(--accent);
+    }
+
+    .metric-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 3px;
+    }
+
+    .metric-value {
+      font-size: 16px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.2px;
+    }
+
+    .metric-sub {
+      font-size: 11px;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+    .neutral { color: var(--text-secondary); }
+
+    /* MAIN CONTAINER */
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* PAIR & PRICE BAR */
+    .ticker-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .pair-select-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    select, input[type="number"] {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    select:focus, input[type="number"]:focus {
+      border-color: var(--accent);
+    }
+
+    .price-info {
+      text-align: right;
+    }
+
+    .live-price {
+      font-size: 20px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .live-status {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    /* CHART CARD */
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+    }
+
+    .tf-group {
+      display: flex;
+      gap: 4px;
+    }
+
+    .tf-btn {
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tf-btn.active {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    canvas#priceChart {
+      width: 100%;
+      height: 210px;
+      display: block;
+      background: #0E1217;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    /* STRATEGY ENGINE */
+    .strategy-controls {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .strategy-controls {
+        grid-template-columns: 2fr 1fr 1fr;
+      }
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .control-group label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .strategy-desc {
+      background: var(--bg-card);
+      border-left: 3px solid var(--accent);
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+      margin-top: 8px;
+    }
+
+    .signal-banner {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .badge-long { background: var(--green-dim); color: var(--green); border: 1px solid rgba(14,203,129,0.4); }
+    .badge-short { background: var(--red-dim); color: var(--red); border: 1px solid rgba(246,70,93,0.4); }
+    .badge-wait { background: rgba(132,142,156,0.15); color: var(--text-secondary); border: 1px solid var(--border); }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn-long { background: var(--green); color: #051A11; }
+    .btn-short { background: var(--red); color: #FFFFFF; }
+    .btn-accent { background: var(--accent); color: #061A16; }
+    .btn-outline {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-auto-on {
+      background: var(--green-dim);
+      color: var(--green);
+      border: 1px solid var(--green);
+    }
+
+    /* POSITIONS & LOGS */
+    .pos-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .pos-left {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .pos-title {
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pos-meta {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .pos-right {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+    }
+
+    .btn-close-pos {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .log-box {
+      max-height: 150px;
+      overflow-y: auto;
+      background: #0E1217;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      width: 100%;
+      max-width: 400px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent);
+      color: #061A16;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-top">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>HYPERBOT</span>
+      </div>
+      <div class="header-actions">
+        <button class="btn-top" onclick="openBalanceModal()" title="Modifica capitale">✎ Saldo</button>
+        <button class="btn-top btn-copy" onclick="copyFullSource()" title="Copia tutto index.html">⚡ Copia Codice</button>
+      </div>
+    </div>
+
+    <!-- SALDO E NETTO SEMPRE VISIBILI IN PRIMA FILA -->
+    <div class="account-strip">
+      <div class="metric-box" onclick="openBalanceModal()">
+        <div class="metric-label">
+          <span>SALDO (USDC)</span>
+          <span>✎</span>
+        </div>
+        <div class="metric-value" id="uiBalance">$1,000.00</div>
+        <div class="metric-sub neutral" id="uiInitial">Capitale: $1,000.00</div>
+      </div>
+
+      <div class="metric-box" onclick="openBalanceModal()">
+        <div class="metric-label">
+          <span>NETTO TOTALE (EQUITY)</span>
+          <span id="uiNetPct">0.00%</span>
+        </div>
+        <div class="metric-value" id="uiNetEquity">$1,000.00</div>
+        <div class="metric-sub neutral" id="uiNetPnl">PnL: $0.00 (uPnL: $0.00)</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- SELEZIONE COPPIA E PREZZO LIVE -->
+    <section class="ticker-card">
+      <div class="pair-select-wrap">
+        <select id="coinSelect" onchange="onCoinChange()">
+          <option value="BTC">BTC-USDC</option>
+          <option value="ETH">ETH-USDC</option>
+          <option value="SOL">SOL-USDC</option>
+          <option value="HYPE">HYPE-USDC</option>
+          <option value="ARB">ARB-USDC</option>
+          <option value="SUI">SUI-USDC</option>
+        </select>
+        <div class="tf-group">
+          <button class="tf-btn active" data-tf="15m" onclick="setTimeframe('15m', this)">15m</button>
+          <button class="tf-btn" data-tf="1h" onclick="setTimeframe('1h', this)">1h</button>
+          <button class="tf-btn" data-tf="4h" onclick="setTimeframe('4h', this)">4h</button>
+        </div>
+      </div>
+      <div class="price-info">
+        <div class="live-price" id="uiPrice">—</div>
+        <div class="live-status" id="uiFeedStatus">Connessione Hyperliquid...</div>
+      </div>
+    </section>
+
+    <!-- GRAFICO -->
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">Andamento Prezzo & Indicatori</span>
+        <span class="live-status" id="uiCandleCount">100 candele</span>
+      </div>
+      <canvas id="priceChart"></canvas>
+    </section>
+
+    <!-- MOTORE TOP 10 STRATEGIE -->
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">Motore Top 10 Strategie</span>
+        <span class="badge badge-wait" id="uiSignalBadge">ANALISI...</span>
+      </div>
+
+      <div class="strategy-controls">
+        <div class="control-group">
+          <label for="strategySelect">Strategia Algoritmica</label>
+          <select id="strategySelect" onchange="evaluateStrategy()">
+            <option value="ema_rsi">1. EMA 9/21 Cross + Filtro RSI</option>
+            <option value="bb_bounce">2. Bollinger Bands Mean Reversion</option>
+            <option value="supertrend">3. SuperTrend Momentum (ATR 10, 3x)</option>
+            <option value="macd_cross">4. MACD (12,26,9) Zero-Lag Cross</option>
+            <option value="rsi_ext">5. RSI Extreme Reversal (30 / 70)</option>
+            <option value="donchian">6. Donchian Channel Breakout (20)</option>
+            <option value="vwap_dev">7. VWAP Intraday Deviation</option>
+            <option value="stoch_rsi">8. Stochastic Oscillator (14,3)</option>
+            <option value="ichimoku">9. Ichimoku Tenkan/Kijun Cross</option>
+            <option value="triple_ema">10. Triple EMA Ribbon (8/21/55)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="orderSize">Size Ordine (USDC)</label>
+          <input type="number" id="orderSize" value="100" min="10" step="10" />
+        </div>
+
+        <div class="control-group">
+          <label for="leverage">Leva (x)</label>
+          <input type="number" id="leverage" value="5" min="1" max="50" step="1" />
+        </div>
+      </div>
+
+      <div class="strategy-desc" id="uiStrategyDesc">
+        Incrocio medie esponenziali veloci (EMA 9 su EMA 21) confermato da RSI non in zona estrema.
+      </div>
+
+      <div class="signal-banner">
+        <div style="font-size:12px;">
+          <strong>Segnale Corrente:</strong> <span id="uiSignalReason">In attesa dati...</span>
+        </div>
+        <button class="btn-top" id="btnAutoBot" onclick="toggleAutoBot()">🤖 Auto-Bot: OFF</button>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-long" onclick="openPosition('LONG')">▲ APRI LONG</button>
+        <button class="btn btn-short" onclick="openPosition('SHORT')">▼ APRI SHORT</button>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-accent" onclick="runBacktest()">📊 Backtest 100 Candele</button>
+        <button class="btn btn-outline" onclick="scanAllStrategies()">🏆 Classifica Top 10 Ora</button>
+      </div>
+    </section>
+
+    <!-- POSIZIONI APERTE -->
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">Posizioni Paper Aperte (<span id="uiPosCount">0</span>)</span>
+        <button class="btn-close-pos" onclick="closeAllPositions()">Chiudi Tutte</button>
+      </div>
+      <div id="uiPositionsList">
+        <div class="neutral" style="font-size:12px;">Nessuna posizione aperta.</div>
+      </div>
+    </section>
+
+    <!-- LOG OPERATIVO -->
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">Registro Esecuzioni & Backtest</span>
+        <button class="btn-close-pos" onclick="clearLog()">Pulisci</button>
+      </div>
+      <div class="log-box" id="uiLogBox"></div>
+    </section>
+  </main>
+
+  <!-- MODAL MODIFICA SALDO -->
+  <div class="modal-backdrop" id="balanceModal">
+    <div class="modal-card">
+      <div style="font-weight:700;font-size:16px;">Imposta Capitale Paper (USDC)</div>
+      <p style="font-size:12px;color:var(--text-secondary);">
+        Inserisci il saldo iniziale per simulare la gestione del capitale e calcolare il Netto Totale.
+      </p>
+      <input type="number" id="inputNewBalance" value="1000" min="10" step="50" />
+      <div class="btn-row">
+        <button class="btn btn-outline" onclick="closeBalanceModal()">Annulla</button>
+        <button class="btn btn-accent" onclick="saveNewBalance()">Salva Saldo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL RISULTATI BACKTEST / CLASSIFICA -->
+  <div class="modal-backdrop" id="resultModal">
+    <div class="modal-card" style="max-width:480px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-weight:700;font-size:16px;" id="resultModalTitle">Risultati</div>
+        <button class="btn-close-pos" onclick="closeResultModal()">✕</button>
+      </div>
+      <div id="resultModalBody" style="font-size:13px;line-height:1.5;max-height:60vh;overflow-y:auto;"></div>
+      <button class="btn btn-accent" onclick="closeResultModal()">Chiudi</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // --- PWA MANIFEST DINAMICO ---
+    (function setupPWA() {
+      const manifest = {
+        name: "HyperBot Crypto Trading",
+        short_name: "HyperBot",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#0B0E11",
+        theme_color: "#0B0E11",
+        icons: [{
+          src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%230B0E11'/%3E%3Cpath d='M130 340 L215 245 L285 290 L385 160' stroke='%2350E3C2' stroke-width='38' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='385' cy='160' r='22' fill='%230ECB81'/%3E%3C/svg%3E",
+          sizes: "512x512",
+          type: "image/svg+xml",
+          purpose: "any maskable"
+        }]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      document.getElementById('pwa-manifest').setAttribute('href', URL.createObjectURL(blob));
+    })();
+
+    // --- STATO APPLICAZIONE ---
+    const STATE_KEY = 'hyperbot_state_v2';
+    let state = {
+      initialBalance: 1000,
+      balance: 1000,
+      positions: [],
+      coin: 'BTC',
+      timeframe: '15m',
+      autoBot: false
+    };
+
+    let candles = [];
+    let currentPrice = 0;
+    let lastSignal = 'WAIT';
+    let pollTimer = null;
+
+    const STRATEGY_INFO = {
+      ema_rsi: "Incrocio EMA 9 su EMA 21 confermato da filtro RSI (compra sopra 50 ma sotto 70; vende sotto 50 ma sopra 30).",
+      bb_bounce: "Acquista quando il prezzo tocca o fora la Banda di Bollinger inferiore (20, 2σ) e rimbalza; vende sulla banda superiore.",
+      supertrend: "Segue il trend principale basato sulla volatilità ATR (periodo 10, moltiplicatore 3x).",
+      macd_cross: "Segnale sull'incrocio tra linea MACD (12, 26) e Signal Line (9) confermato dall'istogramma.",
+      rsi_ext: "Strategia contrarian: Long su ipervenduto RSI < 30, Short su ipercomprato RSI > 70.",
+      donchian: "Breakout dei massimi o minimi delle ultime 20 candele per catturare movimenti direzionali forti.",
+      vwap_dev: "Confronta il prezzo attuale con il VWAP mobile a 20 periodi per operare sui rientri verso la media volumetrica.",
+      stoch_rsi: "Incrocio %K e %D dello Stocastico (14, 3) nelle zone estreme (< 25 Long, > 75 Short).",
+      ichimoku: "Incrocio tra Tenkan-sen (9) e Kijun-sen (26) per individuare cambi di equilibrio del trend.",
+      triple_ema: "Allineamento rialzista (EMA 8 > 21 > 55) per Long o ribassista (EMA 8 < 21 < 55) per Short."
+    };
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STATE_KEY));
+        if (saved && typeof saved.balance === 'number') {
+          state = { ...state, ...saved };
+        }
+      } catch (e) {}
+      document.getElementById('coinSelect').value = state.coin;
+      document.querySelectorAll('.tf-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tf === state.timeframe);
+      });
+      updateAutoBotButton();
+      updateAccountUI();
+      renderPositions();
+    }
+
+    function saveState() {
+      localStorage.setItem(STATE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function addLog(msg) {
+      const box = document.getElementById('uiLogBox');
+      const time = new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const line = document.createElement('div');
+      line.textContent = `[${time}] ${msg}`;
+      box.prepend(line);
+    }
+
+    function clearLog() {
+      document.getElementById('uiLogBox').innerHTML = '';
+    }
+
+    // --- COPIA SORGENTE COMPLETO PER GITHUB ---
+    async function copyFullSource() {
+      const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      try {
+        await navigator.clipboard.writeText(fullHtml);
+        showToast('⚡ Codice index.html copiato!');
+        addLog('Codice sorgente copiato negli appunti. Incollalo su GitHub.');
+      } catch (err) {
+        const ta = document.createElement('textarea');
+        ta.value = fullHtml;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('⚡ Codice index.html copiato!');
+        addLog('Codice sorgente copiato negli appunti (fallback).');
+      }
+    }
+
+    // --- CALCOLO SALDO E NETTO TOTALE ---
+    function calcUnrealizedPnl() {
+      let total = 0;
+      for (const p of state.positions) {
+        const price = (p.coin === state.coin && currentPrice > 0) ? currentPrice : p.lastPrice || p.entry;
+        const diffPct = p.side === 'LONG' ? (price - p.entry) / p.entry : (p.entry - price) / p.entry;
+        total += p.size * p.leverage * diffPct;
+      }
+      return total;
+    }
+
+    function updateAccountUI() {
+      const uPnl = calcUnrealizedPnl();
+      const netEquity = state.balance + uPnl;
+      const totalPnl = netEquity - state.initialBalance;
+      const pnlPct = state.initialBalance > 0 ? (totalPnl / state.initialBalance) * 100 : 0;
+
+      document.getElementById('uiBalance').textContent = `$${state.balance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      document.getElementById('uiInitial').textContent = `Capitale: $${state.initialBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+      const netEl = document.getElementById('uiNetEquity');
+      netEl.textContent = `$${netEquity.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      netEl.className = 'metric-value ' + (totalPnl > 0.005 ? 'pos' : totalPnl < -0.005 ? 'neg' : '');
+
+      const pctEl = document.getElementById('uiNetPct');
+      pctEl.textContent = `${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%`;
+      pctEl.className = pnlPct > 0.005 ? 'pos' : pnlPct < -0.005 ? 'neg' : 'neutral';
+
+      const subEl = document.getElementById('uiNetPnl');
+      subEl.textContent = `PnL: ${totalPnl >= 0 ? '+' : ''}$${totalPnl.toFixed(2)} (uPnL: ${uPnl >= 0 ? '+' : ''}$${uPnl.toFixed(2)})`;
+      subEl.className = 'metric-sub ' + (totalPnl > 0.005 ? 'pos' : totalPnl < -0.005 ? 'neg' : 'neutral');
+    }
+
+    function openBalanceModal() {
+      document.getElementById('inputNewBalance').value = state.initialBalance;
+      document.getElementById('balanceModal').classList.add('open');
+    }
+
+    function closeBalanceModal() {
+      document.getElementById('balanceModal').classList.remove('open');
+    }
+
+    function saveNewBalance() {
+      const val = parseFloat(document.getElementById('inputNewBalance').value);
+      if (!isNaN(val) && val > 0) {
+        state.initialBalance = val;
+        state.balance = val;
+        state.positions = [];
+        saveState();
+        updateAccountUI();
+        renderPositions();
+        addLog(`Capitale reimpostato a $${val.toFixed(2)} USDC.`);
+        showToast('Saldo aggiornato');
+      }
+      closeBalanceModal();
+    }
+
+    // --- DATI LIVE HYPERLIQUID ---
+    async function fetchMarketData() {
+      const coin = state.coin;
+      const interval = state.timeframe;
+      const tfMs = interval === '15m' ? 15 * 60000 : interval === '1h' ? 60 * 60000 : 4 * 60 * 60000;
+      const endTime = Date.now();
+      const startTime = endTime - (110 * tfMs);
+
+      try {
+        const res = await fetch('https://api.hyperliquid.xyz/info', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            type: 'candleSnapshot',
+            req: { coin, interval, startTime, endTime }
+          })
+        });
+        const data = await res.json();
+        if (Array.isArray(data) && data.length > 0) {
+          candles = data.slice(-100).map(c => ({
+            t: c.t,
+            o: parseFloat(c.o),
+            h: parseFloat(c.h),
+            l: parseFloat(c.l),
+            c: parseFloat(c.c),
+            v: parseFloat(c.v)
+          }));
+          currentPrice = candles[candles.length - 1].c;
+          state.positions.forEach(p => { if (p.coin === coin) p.lastPrice = currentPrice; });
+
+          const dec = currentPrice < 10 ? 4 : currentPrice < 500 ? 3 : 2;
+          document.getElementById('uiPrice').textContent = `$${currentPrice.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec })}`;
+          document.getElementById('uiFeedStatus').textContent = `● Live Hyperliquid (${interval})`;
+          document.getElementById('uiCandleCount').textContent = `${candles.length} candele`;
+
+          drawChart();
+          evaluateStrategy(true);
+          updateAccountUI();
+          renderPositions();
+          saveState();
+        }
+      } catch (err) {
+        document.getElementById('uiFeedStatus').textContent = '⚠ Offline / Riprovo...';
+      }
+    }
+
+    function onCoinChange() {
+      state.coin = document.getElementById('coinSelect').value;
+      saveState();
+      fetchMarketData();
+    }
+
+    function setTimeframe(tf, btn) {
+      state.timeframe = tf;
+      document.querySelectorAll('.tf-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      saveState();
+      fetchMarketData();
+    }
+
+    // --- INDICATORI MATEMATICI ---
+    function calcEMA(arr, period) {
+      const k = 2 / (period + 1);
+      let ema = [arr[0]];
+      for (let i = 1; i < arr.length; i++) {
+        ema.push(arr[i] * k + ema[i - 1] * (1 - k));
+      }
+      return ema;
+    }
+
+    function calcRSI(closes, period = 14) {
+      let gains = 0, losses = 0;
+      for (let i = 1; i <= period && i < closes.length; i++) {
+        const diff = closes[i] - closes[i - 1];
+        if (diff >= 0) gains += diff; else losses -= diff;
+      }
+      let avgGain = gains / period;
+      let avgLoss = losses / period;
+      for (let i = period + 1; i < closes.length; i++) {
+        const diff = closes[i] - closes[i - 1];
+        const g = diff > 0 ? diff : 0;
+        const l = diff < 0 ? -diff : 0;
+        avgGain = (avgGain * (period - 1) + g) / period;
+        avgLoss = (avgLoss * (period - 1) + l) / period;
+      }
+      if (avgLoss === 0) return 100;
+      const rs = avgGain / avgLoss;
+      return 100 - (100 / (1 + rs));
+    }
+
+    function getSignalForSlice(strat, slice) {
+      if (slice.length < 30) return { signal: 'WAIT', reason: 'Dati insufficienti' };
+      const closes = slice.map(c => c.c);
+      const highs = slice.map(c => c.h);
+      const lows = slice.map(c => c.l);
+      const last = closes[closes.length - 1];
+
+      switch (strat) {
+        case 'ema_rsi': {
+          const e9 = calcEMA(closes, 9);
+          const e21 = calcEMA(closes, 21);
+          const rsi = calcRSI(closes, 14);
+          const n = closes.length - 1;
+          if (e9[n] > e21[n] && rsi > 50 && rsi < 72) return { signal: 'LONG', reason: `EMA9 > EMA21 & RSI ${rsi.toFixed(1)}` };
+          if (e9[n] < e21[n] && rsi < 50 && rsi > 28) return { signal: 'SHORT', reason: `EMA9 < EMA21 & RSI ${rsi.toFixed(1)}` };
+          return { signal: 'WAIT', reason: `EMA neutra / RSI ${rsi.toFixed(1)}` };
+        }
+        case 'bb_bounce': {
+          const sub = closes.slice(-20);
+          const mean = sub.reduce((a, b) => a + b, 0) / 20;
+          const std = Math.sqrt(sub.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / 20);
+          const upper = mean + 2 * std;
+          const lower = mean - 2 * std;
+          if (last <= lower * 1.002) return { signal: 'LONG', reason: `Prezzo su Banda Inf (${lower.toFixed(2)})` };
+          if (last >= upper * 0.998) return { signal: 'SHORT', reason: `Prezzo su Banda Sup (${upper.toFixed(2)})` };
+          return { signal: 'WAIT', reason: `Dentro bande (${lower.toFixed(2)} - ${upper.toFixed(2)})` };
+        }
+        case 'supertrend': {
+          const trs = slice.slice(-11).map((c, i, arr) => i === 0 ? c.h - c.l : Math.max(c.h - c.l, Math.abs(c.h - arr[i - 1].c), Math.abs(c.l - arr[i - 1].c)));
+          const atr = trs.reduce((a, b) => a + b, 0) / trs.length;
+          const e20 = calcEMA(closes, 20).pop();
+          if (last > e20 + atr * 0.4) return { signal: 'LONG', reason: `Trend rialzista sopra ATR band` };
+          if (last < e20 - atr * 0.4) return { signal: 'SHORT', reason: `Trend ribassista sotto ATR band` };
+          return { signal: 'WAIT', reason: `Consolidamento ATR` };
+        }
+        case 'macd_cross': {
+          const e12 = calcEMA(closes, 12);
+          const e26 = calcEMA(closes, 26);
+          const macdLine = e12.map((v, i) => v - e26[i]);
+          const sigLine = calcEMA(macdLine, 9);
+          const n = macdLine.length - 1;
+          const hist = macdLine[n] - sigLine[n];
+          if (hist > 0 && macdLine[n - 1] <= sigLine[n - 1]) return { signal: 'LONG', reason: `Incrocio rialzista MACD` };
+          if (hist < 0 && macdLine[n - 1] >= sigLine[n - 1]) return { signal: 'SHORT', reason: `Incrocio ribassista MACD` };
+          return { signal: hist > 0 ? 'LONG' : 'SHORT', reason: `MACD Hist ${hist >= 0 ? '+' : ''}${hist.toFixed(3)}` };
+        }
+        case 'rsi_ext': {
+          const rsi = calcRSI(closes, 14);
+          if (rsi < 30) return { signal: 'LONG', reason: `Ipervenduto RSI ${rsi.toFixed(1)}` };
+          if (rsi > 70) return { signal: 'SHORT', reason: `Ipercomprato RSI ${rsi.toFixed(1)}` };
+          return { signal: 'WAIT', reason: `RSI neutro (${rsi.toFixed(1)})` };
+        }
+        case 'donchian': {
+          const hi20 = Math.max(...highs.slice(-21, -1));
+          const lo20 = Math.min(...lows.slice(-21, -1));
+          if (last >= hi20) return { signal: 'LONG', reason: `Breakout Max 20c (${hi20.toFixed(2)})` };
+          if (last <= lo20) return { signal: 'SHORT', reason: `Breakout Min 20c (${lo20.toFixed(2)})` };
+          return { signal: 'WAIT', reason: `Range Donchian ${lo20.toFixed(2)} - ${hi20.toFixed(2)}` };
+        }
+        case 'vwap_dev': {
+          const sub = slice.slice(-20);
+          let pv = 0, vol = 0;
+          sub.forEach(c => { const tp = (c.h + c.l + c.c) / 3; pv += tp * (c.v || 1); vol += (c.v || 1); });
+          const vwap = pv / vol;
+          const dev = ((last - vwap) / vwap) * 100;
+          if (dev < -0.6) return { signal: 'LONG', reason: `Sotto VWAP (${dev.toFixed(2)}%)` };
+          if (dev > 0.6) return { signal: 'SHORT', reason: `Sopra VWAP (+${dev.toFixed(2)}%)` };
+          return { signal: 'WAIT', reason: `Vicino VWAP (${dev.toFixed(2)}%)` };
+        }
+        case 'stoch_rsi': {
+          const subH = Math.max(...highs.slice(-14));
+          const subL = Math.min(...lows.slice(-14));
+          const k = subH === subL ? 50 : ((last - subL) / (subH - subL)) * 100;
+          if (k < 22) return { signal: 'LONG', reason: `Stocastico basso (${k.toFixed(1)})` };
+          if (k > 78) return { signal: 'SHORT', reason: `Stocastico alto (${k.toFixed(1)})` };
+          return { signal: 'WAIT', reason: `Stocastico neutro (${k.toFixed(1)})` };
+        }
+        case 'ichimoku': {
+          const tenkan = (Math.max(...highs.slice(-9)) + Math.min(...lows.slice(-9))) / 2;
+          const kijun = (Math.max(...highs.slice(-26)) + Math.min(...lows.slice(-26))) / 2;
+          if (tenkan > kijun && last > tenkan) return { signal: 'LONG', reason: `Tenkan > Kijun & Prezzo sopra` };
+          if (tenkan < kijun && last < tenkan) return { signal: 'SHORT', reason: `Tenkan < Kijun & Prezzo sotto` };
+          return { signal: 'WAIT', reason: `Equilibrio Ichimoku` };
+        }
+        case 'triple_ema': {
+          const e8 = calcEMA(closes, 8).pop();
+          const e21 = calcEMA(closes, 21).pop();
+          const e55 = calcEMA(closes, 55).pop();
+          if (e8 > e21 && e21 > e55) return { signal: 'LONG', reason: `Ribbon rialzista (8>21>55)` };
+          if (e8 < e21 && e21 < e55) return { signal: 'SHORT', reason: `Ribbon ribassista (8<21<55)` };
+          return { signal: 'WAIT', reason: `Medie intrecciate` };
+        }
+      }
+      return { signal: 'WAIT', reason: 'N/D' };
+    }
+
+    function evaluateStrategy(fromLiveTick = false) {
+      const strat = document.getElementById('strategySelect').value;
+      document.getElementById('uiStrategyDesc').textContent = STRATEGY_INFO[strat] || '';
+      if (candles.length < 30) return;
+
+      const res = getSignalForSlice(strat, candles);
+      lastSignal = res.signal;
+
+      const badge = document.getElementById('uiSignalBadge');
+      badge.textContent = res.signal;
+      badge.className = 'badge ' + (res.signal === 'LONG' ? 'badge-long' : res.signal === 'SHORT' ? 'badge-short' : 'badge-wait');
+      document.getElementById('uiSignalReason').textContent = res.reason;
+
+      if (fromLiveTick && state.autoBot && (res.signal === 'LONG' || res.signal === 'SHORT')) {
+        const existing = state.positions.find(p => p.coin === state.coin);
+        if (!existing) {
+          openPosition(res.signal, true);
+        } else if (existing.side !== res.signal) {
+          closePosition(existing.id);
+          openPosition(res.signal, true);
+        }
+      }
+    }
+
+    // --- TRADING PAPER & AUTO-BOT ---
+    function toggleAutoBot() {
+      state.autoBot = !state.autoBot;
+      saveState();
+      updateAutoBotButton();
+      addLog(`Auto-Bot ${state.autoBot ? 'ATTIVATO' : 'DISATTIVATO'} su ${state.coin}.`);
+    }
+
+    function updateAutoBotButton() {
+      const btn = document.getElementById('btnAutoBot');
+      btn.textContent = state.autoBot ? '🤖 Auto-Bot: ON' : '🤖 Auto-Bot: OFF';
+      btn.className = state.autoBot ? 'btn-top btn-auto-on' : 'btn-top';
+    }
+
+    function openPosition(side, isAuto = false) {
+      if (!currentPrice || currentPrice <= 0) {
+        showToast('Attendi prezzo live...');
+        return;
+      }
+      const size = parseFloat(document.getElementById('orderSize').value) || 100;
+      const leverage = parseFloat(document.getElementById('leverage').value) || 5;
+
+      if (size > state.balance) {
+        showToast('Saldo insufficiente!');
+        return;
+      }
+
+      const pos = {
+        id: Date.now() + Math.random(),
+        coin: state.coin,
+        side,
+        size,
+        leverage,
+        entry: currentPrice,
+        lastPrice: currentPrice,
+        strategy: document.getElementById('strategySelect').value
+      };
+
+      state.positions.push(pos);
+      saveState();
+      updateAccountUI();
+      renderPositions();
+      addLog(`${isAuto ? '[AUTO] ' : ''}Aperto ${side} ${state.coin} $${size} (${leverage}x) @ $${currentPrice}`);
+      showToast(`${side} ${state.coin} aperto`);
+    }
+
+    function closePosition(id) {
+      const idx = state.positions.findIndex(p => p.id === id);
+      if (idx === -1) return;
+      const p = state.positions[idx];
+      const exitPrice = (p.coin === state.coin && currentPrice > 0) ? currentPrice : p.lastPrice || p.entry;
+      const diffPct = p.side === 'LONG' ? (exitPrice - p.entry) / p.entry : (p.entry - exitPrice) / p.entry;
+      const pnl = p.size * p.leverage * diffPct;
+
+      state.balance += pnl;
+      state.positions.splice(idx, 1);
+      saveState();
+      updateAccountUI();
+      renderPositions();
+      addLog(`Chiuso ${p.side} ${p.coin} @ $${exitPrice} | PnL: ${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}`);
+    }
+
+    function closeAllPositions() {
+      if (state.positions.length === 0) return;
+      [...state.positions].forEach(p => closePosition(p.id));
+      showToast('Tutte le posizioni chiuse');
+    }
+
+    function renderPositions() {
+      const container = document.getElementById('uiPositionsList');
+      document.getElementById('uiPosCount').textContent = state.positions.length;
+
+      if (state.positions.length === 0) {
+        container.innerHTML = '<div class="neutral" style="font-size:12px;">Nessuna posizione aperta.</div>';
+        return;
+      }
+
+      container.innerHTML = state.positions.map(p => {
+        const price = (p.coin === state.coin && currentPrice > 0) ? currentPrice : p.lastPrice || p.entry;
+        const diffPct = p.side === 'LONG' ? (price - p.entry) / p.entry : (p.entry - price) / p.entry;
+        const pnl = p.size * p.leverage * diffPct;
+        const roe = diffPct * p.leverage * 100;
+        const cls = pnl >= 0 ? 'pos' : 'neg';
+
+        return `
+          <div class="pos-item">
+            <div class="pos-left">
+              <div class="pos-title">
+                <span class="${p.side === 'LONG' ? 'pos' : 'neg'}">${p.side}</span>
+                <span>${p.coin}-USDC</span>
+                <span class="neutral">${p.leverage}x</span>
+              </div>
+              <div class="pos-meta">Size: $${p.size} | Entry: $${p.entry} | Mark: $${price}</div>
+            </div>
+            <div class="pos-right">
+              <div class="${cls}" style="font-weight:700;font-size:13px;">
+                ${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)} (${roe >= 0 ? '+' : ''}${roe.toFixed(1)}%)
+              </div>
+              <button class="btn-close-pos" onclick="closePosition(${p.id})">Chiudi</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // --- BACKTEST & CLASSIFICA TOP 10 ---
+    function simulateStrategyOnCandles(strat) {
+      let equity = 1000;
+      let pos = null;
+      let trades = 0;
+      let wins = 0;
+
+      for (let i = 30; i < candles.length; i++) {
+        const slice = candles.slice(0, i + 1);
+        const price = slice[slice.length - 1].c;
+        const { signal } = getSignalForSlice(strat, slice);
+
+        if (pos && signal !== 'WAIT' && signal !== pos.side) {
+          const pct = pos.side === 'LONG' ? (price - pos.entry) / pos.entry : (pos.entry - price) / pos.entry;
+          const pnl = 100 * 5 * pct;
+          equity += pnl;
+          trades++;
+          if (pnl > 0) wins++;
+          pos = null;
+        }
+        if (!pos && (signal === 'LONG' || signal === 'SHORT')) {
+          pos = { side: signal, entry: price };
+        }
+      }
+      if (pos) {
+        const lastP = candles[candles.length - 1].c;
+        const pct = pos.side === 'LONG' ? (lastP - pos.entry) / pos.entry : (pos.entry - lastP) / pos.entry;
+        const pnl = 100 * 5 * pct;
+        equity += pnl;
+        trades++;
+        if (pnl > 0) wins++;
+      }
+
+      return { net: equity - 1000, trades, winRate: trades > 0 ? (wins / trades) * 100 : 0 };
+    }
+
+    function runBacktest() {
+      if (candles.length < 40) return;
+      const strat = document.getElementById('strategySelect').value;
+      const name = document.getElementById('strategySelect').selectedOptions[0].text;
+      const res = simulateStrategyOnCandles(strat);
+
+      document.getElementById('resultModalTitle').textContent = `Backtest: ${state.coin} (${state.timeframe})`;
+      document.getElementById('resultModalBody').innerHTML = `
+        <div style="margin-bottom:8px;"><strong>Strategia:</strong> ${name}</div>
+        <div style="background:var(--bg-card);padding:10px;border-radius:8px;border:1px solid var(--border);">
+          <div>Operazioni simulate (100c): <strong>${res.trades}</strong></div>
+          <div>Win Rate: <strong>${res.winRate.toFixed(1)}%</strong></div>
+          <div>Rendimento Netto (size $100, 5x): <strong class="${res.net >= 0 ? 'pos' : 'neg'}">${res.net >= 0 ? '+' : ''}$${res.net.toFixed(2)}</strong></div>
+        </div>
+      `;
+      document.getElementById('resultModal').classList.add('open');
+      addLog(`Backtest ${name}: ${res.net >= 0 ? '+' : ''}$${res.net.toFixed(2)} (${res.trades} trade)`);
+    }
+
+    function scanAllStrategies() {
+      if (candles.length < 40) return;
+      const select = document.getElementById('strategySelect');
+      const results = Array.from(select.options).map(opt => {
+        const r = simulateStrategyOnCandles(opt.value);
+        return { label: opt.text, ...r };
+      }).sort((a, b) => b.net - a.net);
+
+      document.getElementById('resultModalTitle').textContent = `Classifica Top 10 su ${state.coin}`;
+      document.getElementById('resultModalBody').innerHTML = results.map((r, i) => `
+        <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);">
+          <span><strong>#${i + 1}</strong> ${r.label.replace(/^\d+\.\s*/, '')}</span>
+          <span class="${r.net >= 0 ? 'pos' : 'neg'}" style="font-weight:700;">${r.net >= 0 ? '+' : ''}$${r.net.toFixed(2)}</span>
+        </div>
+      `).join('');
+      document.getElementById('resultModal').classList.add('open');
+    }
+
+    function closeResultModal() {
+      document.getElementById('resultModal').classList.remove('open');
+    }
+
+    // --- DISEGNO GRAFICO CANDELE + EMA ---
+    function drawChart() {
+      const canvas = document.getElementById('priceChart');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const w = rect.width;
+      const h = rect.height;
+
+      ctx.clearRect(0, 0, w, h);
+      if (candles.length < 2) return;
+
+      const highs = candles.map(c => c.h);
+      const lows = candles.map(c => c.l);
+      const closes = candles.map(c => c.c);
+      const maxP = Math.max(...highs);
+      const minP = Math.min(...lows);
+      const pad = (maxP - minP) * 0.08 || 1;
+      const topP = maxP + pad;
+      const botP = minP - pad;
+
+      const toY = p => h - ((p - botP) / (topP - botP)) * h;
+      const stepX = w / candles.length;
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+      ctx.lineWidth = 1;
+      for (let i = 1; i < 4; i++) {
+        const y = (h / 4) * i;
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      candles.forEach((c, i) => {
+        const x = i * stepX + stepX / 2;
+        const isUp = c.c >= c.o;
+        ctx.strokeStyle = isUp ? '#0ECB81' : '#F6465D';
+        ctx.fillStyle = isUp ? '#0ECB81' : '#F6465D';
+
+        ctx.beginPath();
+        ctx.moveTo(x, toY(c.h));
+        ctx.lineTo(x, toY(c.l));
+        ctx.stroke();
+
+        const bodyTop = toY(Math.max(c.o, c.c));
+        const bodyBot = toY(Math.min(c.o, c.c));
+        const bodyH = Math.max(1.5, bodyBot - bodyTop);
+        const bw = Math.max(2, stepX * 0.62);
+        ctx.fillRect(x - bw / 2, bodyTop, bw, bodyH);
+      });
+
+      const drawLine = (arr, color) => {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        arr.forEach((val, i) => {
+          const x = i * stepX + stepX / 2;
+          const y = toY(val);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      };
+      drawLine(calcEMA(closes, 9), '#50E3C2');
+      drawLine(calcEMA(closes, 21), '#F0B90B');
+    }
+
+    // --- AVVIO ---
+    window.addEventListener('resize', drawChart);
+    loadState();
+    fetchMarketData();
+    pollTimer = setInterval(fetchMarketData, 5000);
+  </script>
+</body>
+</html>
